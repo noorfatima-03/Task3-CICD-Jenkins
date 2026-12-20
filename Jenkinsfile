@@ -57,25 +57,21 @@ pipeline {
         ]) {
             sh '''
                 set +x
-
                 printf '%s' "$DOCKERHUB_PASSWORD" |
                     docker login -u "$DOCKERHUB_USERNAME" --password-stdin
             '''
 
-            try {
-                retry(3) {
-                    sh '''
-                        docker push "$IMAGE_NAME:$BUILD_NUMBER"
-                        docker push "$IMAGE_NAME:latest"
-                    '''
-                }
-            } finally {
-                sh 'docker logout || true'
+            retry(3) {
+                sh '''
+                    docker push "$IMAGE_NAME:$BUILD_NUMBER"
+                    docker push "$IMAGE_NAME:latest"
+                '''
             }
+
+            sh 'docker logout || true'
         }
     }
 }
-
         stage('Deploy') {
             steps {
                 echo 'Deploying updated application...'
