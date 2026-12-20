@@ -47,26 +47,34 @@ pipeline {
         }
 
         stage('Docker Push') {
-            steps {
-                withCredentials([
-                    usernamePassword(
-                        credentialsId: 'dockerhub-creds',
-                        usernameVariable: 'DOCKERHUB_USERNAME',
-                        passwordVariable: 'DOCKERHUB_PASSWORD'
-                    )
-                ]) {
-                    sh '''
-                        printf '%s' "$DOCKERHUB_PASSWORD" |
-                            docker login -u "$DOCKERHUB_USERNAME" --password-stdin
+    steps {
+        withCredentials([
+            usernamePassword(
+                credentialsId: 'dockerhub-creds',
+                usernameVariable: 'DOCKERHUB_USERNAME',
+                passwordVariable: 'DOCKERHUB_PASSWORD'
+            )
+        ]) {
+            sh '''
+                set +x
 
+                printf '%s' "$DOCKERHUB_PASSWORD" |
+                    docker login -u "$DOCKERHUB_USERNAME" --password-stdin
+            '''
+
+            try {
+                retry(3) {
+                    sh '''
                         docker push "$IMAGE_NAME:$BUILD_NUMBER"
                         docker push "$IMAGE_NAME:latest"
-
-                        docker logout
                     '''
                 }
+            } finally {
+                sh 'docker logout || true'
             }
         }
+    }
+}
 
         stage('Deploy') {
             steps {
