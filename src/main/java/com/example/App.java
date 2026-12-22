@@ -9,7 +9,7 @@ import java.nio.charset.StandardCharsets;
 public class App {
 
     public static String message() {
-        return "Task 3 CI/CD deployment successful! Version: 1.1";
+        return "Task 3 CI/CD deployment successful! Version: 1.2";
     }
 
     public static String healthStatus() {

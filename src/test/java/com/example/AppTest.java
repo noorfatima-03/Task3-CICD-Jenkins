@@ -14,7 +14,7 @@ class AppTest {
     @Test
     void testApplicationMessage() {
         assertEquals(
-            "Task 3 CI/CD deployment successful! Version: 1.1",
+            "Task 3 CI/CD deployment successful! Version: 1.2",
             App.message()
         );
     }
